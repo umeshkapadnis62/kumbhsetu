@@ -1,0 +1,29 @@
+{
+  "name": "kumbhsetu",
+  "version": "1.0.0",
+  "description": "KumbhSetu - Smart Kumbh Mela Digital Identity, Family Safety & Assistance Platform",
+  "scripts": {
+    "dev:backend": "cd backend && node node_modules/tsx/dist/cli.mjs watch src/server.ts",
+    "dev:frontend": "cd frontend && node node_modules/vite/bin/vite.js",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "cd backend && node node_modules/typescript/bin/tsc",
+    "build:frontend": "cd frontend && node node_modules/vite/bin/vite.js build",
+    "start": "cd backend && node dist/server.js",
+    "test": "cd backend && node node_modules/jest/bin/jest.js --runInBand",
+    "db:push": "cd backend && node node_modules/prisma/build/index.js db push",
+    "db:seed": "cd backend && node node_modules/tsx/dist/cli.mjs prisma/seed.ts",
+    "db:generate": "cd backend && node node_modules/prisma/build/index.js generate"
+  },
+  "keywords": [
+    "kumbh-mela",
+    "nashik",
+    "trimbakeshwar",
+    "digital-identity",
+    "family-safety",
+    "sos",
+    "missing-person",
+    "fullstack"
+  ],
+  "author": "KumbhSetu Engineering Team",
+  "license": "ISC"
+}

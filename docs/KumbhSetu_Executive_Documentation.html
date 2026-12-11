@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KumbhSetu (कुंभसेतु) - Complete Project Documentation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --primary-light: #ffedd5;
+      --secondary: #0f172a;
+      --accent: #d97706;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      line-height: 1.65;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    /* Print & Action Bar */
+    .action-bar {
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ea580c, #c2410c);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.35);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--secondary);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    /* Cover / Header Section */
+    .header-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #334155 100%);
+      color: white;
+      padding: 48px;
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 36px;
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.25);
+    }
+
+    .header-card::before {
+      content: "🕉️";
+      position: absolute;
+      right: 30px;
+      top: 20px;
+      font-size: 120px;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(234, 88, 12, 0.25);
+      border: 1px solid rgba(234, 88, 12, 0.5);
+      color: #fed7aa;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 17px;
+      color: #94a3b8;
+      font-weight: 400;
+      max-width: 650px;
+      margin-bottom: 24px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .meta-item {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .meta-item strong {
+      display: block;
+      color: #f8fafc;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    /* Section Styling */
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.04);
+      page-break-inside: avoid;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--secondary);
+      letter-spacing: -0.4px;
+    }
+
+    /* Text & Content */
+    p {
+      margin-bottom: 14px;
+      color: #334155;
+      font-size: 13.5px;
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin: 20px 0 10px 0;
+    }
+
+    /* Grid & Cards */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .feature-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      transition: all 0.2s ease;
+    }
+
+    .feature-box:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
+    }
+
+    .feature-box h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feature-box p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 0;
+      line-height: 1.5;
+    }
+
+    /* Tables */
+    .table-responsive {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    thead {
+      background: #f1f5f9;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tag-orange { background: #ffedd5; color: #9a3412; }
+    .tag-blue { background: #dbeafe; color: #1e40af; }
+    .tag-green { background: #dcfce7; color: #166534; }
+    .tag-purple { background: #f3e8ff; color: #6b21a8; }
+    .tag-slate { background: #e2e8f0; color: #334155; }
+
+    /* Alert / Callout */
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      padding: 16px;
+      border-radius: 0 12px 12px 0;
+      margin: 16px 0;
+      font-size: 12.5px;
+    }
+
+    .callout-warning {
+      background: #fffbeb;
+      border-left-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .callout-success {
+      background: #f0fdf4;
+      border-left-color: #22c55e;
+      color: #166534;
+    }
+
+    /* Code Blocks */
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+
+    /* Footer */
+    .doc-footer {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--text-muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+
+    /* Print Mode Styles */
+    @media print {
+      body {
+        background: white;
+        color: black;
+      }
+      .action-bar {
+        display: none !important;
+      }
+      .container {
+        padding: 0;
+        max-width: 100%;
+      }
+      .header-card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .section-card {
+        box-shadow: none;
+        border: 1px solid #e2e8f0;
+        page-break-inside: avoid;
+        margin-bottom: 20px;
+      }
+      .feature-box {
+        border: 1px solid #e2e8f0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Action Bar for Web View -->
+    <div class="action-bar">
+      <button class="btn btn-secondary" onclick="window.history.back()">
+        &larr; Return to Dashboard
+      </button>
+      <button class="btn btn-primary" onclick="window.print()">
+        🖨️ Save as PDF / Print Document
+      </button>
+    </div>
+
+    <!-- Header / Executive Cover -->
+    <div class="header-card">
+      <div class="badge-top">
+        ✨ Official Executive Documentation • Client Presentation
+      </div>
+      <h1 class="title">KumbhSetu • कुंभसेतु</h1>
+      <p class="subtitle">
+        Next-Generation Smart Digital Identity, Family Safety & Crowd Assistance Platform for Megascale Pilgrimage Congregations (Nashik–Trimbakeshwar Mahakumbh 2027)
+      </p>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          Event Focus
+          <strong>Nashik Mahakumbh 2027</strong>
+        </div>
+        <div class="meta-item">
+          Architecture
+          <strong>Modular Decoupled Full-Stack</strong>
+        </div>
+        <div class="meta-item">
+          Version
+          <strong>Release v2.4 (Production Ready)</strong>
+        </div>
+        <div class="meta-item">
+          Compliance
+          <strong>DPDP Act 2023 & Zero-Cost OTP</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Executive Summary & Problem-Solution -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🎯</div>
+        <h2 class="section-title">1. Executive Summary & Problem-Solution Fit</h2>
+      </div>
+
+      <p>
+        The <strong>Nashik–Trimbakeshwar Kumbh Mela</strong> is among humanity's largest spiritual congregations, welcoming over <strong>40+ million pilgrims</strong> across Ram Kund (Panchavati), Kushavarta Kund (Trimbakeshwar), Tapovan Sadhu Gram, and Godavari Sangam.
+      </p>
+
+      <div class="callout callout-warning">
+        <strong>The Critical Megagathering Challenge:</strong>
+        During peak Shahi Snan days, dense crowd movements, noise decibels exceeding 95dB, and cellular tower congestion lead to thousands of family separations daily. Traditional paper badges get lost or soaked, manual PA announcements take hours, and lack of verified digital identity creates immense policing strain.
+      </div>
+
+      <h3>How KumbhSetu Solves This:</h3>
+      <div class="feature-grid">
+        <div class="feature-box">
+          <h4>👨‍👩‍👧‍👦 Family Super ID System</h4>
+          <p>Links every household under one unified sequential Super ID (e.g., <code>KS-FAM-000101</code>) with individual child and elder badges (<code>KS-VIS-000101-02</code>) possessing tamper-proof QR tokens.</p>
+        </div>
+        <div class="feature-box">
+          <h4>🚨 Instant Red Emergency SOS</h4>
+          <p>Two-step verified red alert broadcasting live GPS coordinates over real-time WebSockets directly to field patrol officers, ambulance bays, and family heads.</p>
+        </div>
+        <div class="feature-box">
+          <h4>🔍 AI-Assisted Missing Person Matcher</h4>
+          <p>Multi-factor algorithmic correlation engine scanning facial characteristics, clothing description tokens, age clusters, and sector locations to reunite lost relatives in minutes.</p>
+        </div>
+        <div class="feature-box">
+          <h4>🌊 Ghat Crowd Congestion Telemetry</h4>
+          <p>Real-time capacity monitors, wait timers, water depths, and auspicious AI Snan recommendation windows preventing stampede hazards at sacred ghats.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Complete Technology Stack -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">⚡</div>
+        <h2 class="section-title">2. Complete Technology Stack & Specifications</h2>
+      </div>
+
+      <p>
+        KumbhSetu is engineered on modern, industry-standard, cloud-native frameworks ensuring sub-second response times, zero external runtime fees, and enterprise-grade reliability.
+      </p>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Technologies & Frameworks</th>
+              <th>Version</th>
+              <th>Role & Architectural Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Frontend Framework</strong></td>
+              <td>React 18 + TypeScript + Vite</td>
+              <td><span class="tag tag-orange">React 18.3</span></td>
+              <td>Component-based SPA, strict typing, lightning-fast HMR and minified rollup bundling.</td>
+            </tr>
+            <tr>
+              <td><strong>Styling & Design System</strong></td>
+              <td>Tailwind CSS + Lucide React</td>
+              <td><span class="tag tag-blue">Tailwind 3.4</span></td>
+              <td>Utility-first responsive design, mobile-first pilgrim layout, crisp scalable SVG iconography.</td>
+            </tr>
+            <tr>
+              <td><strong>Interactive GIS Maps</strong></td>
+              <td>Leaflet + React-Leaflet + OSM</td>
+              <td><span class="tag tag-green">Leaflet 1.9</span></td>
+              <td>Real-time interactive geospatial maps for Nashik & Trimbakeshwar ghats, police booths, and medical clinics.</td>
+            </tr>
+            <tr>
+              <td><strong>Data Visualizations</strong></td>
+              <td>Recharts Engine</td>
+              <td><span class="tag tag-purple">Recharts 2.15</span></td>
+              <td>Real-time crowd flow charts, SOS incident resolution curves, and departmental KPIs.</td>
+            </tr>
+            <tr>
+              <td><strong>Real-Time WebSockets</strong></td>
+              <td>Socket.IO Client & Server</td>
+              <td><span class="tag tag-orange">Socket.io 4.8</span></td>
+              <td>Bi-directional real-time push event architecture for red SOS alerts and field patrol broadcasts.</td>
+            </tr>
+            <tr>
+              <td><strong>Voice & Audio Synthesis</strong></td>
+              <td>Web Audio API + Web Speech API</td>
+              <td><span class="tag tag-slate">HTML5 Native</span></td>
+              <td>Synthetic temple bell chime audio (0KB download) + Multilingual text-to-speech for Hindi/Marathi pilgrims.</td>
+            </tr>
+            <tr>
+              <td><strong>Digital Badge Engine</strong></td>
+              <td>html2canvas</td>
+              <td><span class="tag tag-green">v1.4.1</span></td>
+              <td>Client-side dynamic rasterization of high-definition pilgrim QR identity badges for offline wallet saving.</td>
+            </tr>
+            <tr>
+              <td><strong>Backend Runtime</strong></td>
+              <td>Node.js + Express.js + TypeScript</td>
+              <td><span class="tag tag-blue">Node v20+ / v26</span></td>
+              <td>Non-blocking asynchronous RESTful API layer with controllers, services, middlewares, and rate limiters.</td>
+            </tr>
+            <tr>
+              <td><strong>Database & ORM Layer</strong></td>
+              <td>Prisma ORM 6 + SQLite / PostgreSQL</td>
+              <td><span class="tag tag-purple">Prisma 6.4</span></td>
+              <td>Type-safe query builder, declarative schema migrations, SQLite for instant zero-setup local dev & Postgres for production.</td>
+            </tr>
+            <tr>
+              <td><strong>Authentication & Security</strong></td>
+              <td>JWT Token Rotation + Bcrypt + SHA-256</td>
+              <td><span class="tag tag-orange">JWT 9.0</span></td>
+              <td>Dual Access/Refresh tokens, SHA-256 hashed 6-digit OTPs with 5-minute expiry and anti-bruteforce throttling.</td>
+            </tr>
+            <tr>
+              <td><strong>API Documentation</strong></td>
+              <td>Swagger / OpenAPI 3.0</td>
+              <td><span class="tag tag-green">Swagger 6.2</span></td>
+              <td>Interactive OpenAPI documentation accessible live at <code>/api/docs</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 3: Key Functional Modules & Features -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🌟</div>
+        <h2 class="section-title">3. Comprehensive Feature & Capability Breakdown</h2>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-box">
+          <h4>🪪 1. Family Super ID & Member Badges</h4>
+          <p>
+            • Hierarchical identity hierarchy (Super ID: <code>KS-FAM-000101</code> &rarr; Member ID: <code>KS-VIS-000101-02</code>).<br>
+            • Cryptographic QR code with instant badge preview.<br>
+            • One-click badge PNG download & print ready.
+          </p>
+        </div>
+
+        <div class="feature-box">
+          <h4>🔐 2. Flexible Multi-Role Authentication</h4>
+          <p>
+            • <strong>Instant Free Screen OTP</strong> (Zero cost, 1-click auto-fill, works on any Indian mobile number).<br>
+            • <strong>Family Member Login</strong> using Visitor ID + Family Password.<br>
+            • <strong>Password Login</strong> with 1-click pre-seeded evaluation profiles.
+          </p>
+        </div>
+
+        <div class="feature-box">
+          <h4>🚨 3. Real-Time Emergency SOS Network</h4>
+          <p>
+            • 2-step confirmation avoiding false alarms.<br>
+            • 7 critical emergency types (Medical, Surge, Lost Child, Police).<br>
+            • Geolocation tagging with immediate WebSocket dispatch to patrol dashboard.
+          </p>
+        </div>
+
+        <div class="feature-box">
+          <h4>🔍 4. Central Lost & Found Directory</h4>
+          <p>
+            • Public visual dossier of missing and found persons.<br>
+            • Category filters (Kids, Elderly, Sacred Valuables, Luggage).<br>
+            • Multi-factor AI similarity matching with human officer review.
+          </p>
+        </div>
+
+        <div class="feature-box">
+          <h4>🌊 5. Ghat Crowd Congestion Telemetry</h4>
+          <p>
+            • Real-time crowd capacity percentage at Ram Kund, Kushavarta, Tapovan.<br>
+            • Wait times, Godavari water levels, and AI Holy Snan window advisories.<br>
+            • Dynamic Shahi Snan Mahakumbh 2027 countdown clock.
+          </p>
+        </div>
+
+        <div class="feature-box">
+          <h4>🗺️ 6. Nashik GIS Interactive Map</h4>
+          <p>
+            • OpenStreetMap centered on Ram Kund (19.9975, 73.7898) & Kushavarta.<br>
+            • Category markers: Sacred Ghats, Police Stations, Hospitals, RO Water.<br>
+            • Direct emergency route distance calculations.
+          </p>
+        </div>
+
+        <div class="feature-box">
+          <h4>🤖 7. Multilingual Kumbh AI Companion</h4>
+          <p>
+            • Grounded context assistant answering questions in English, Hindi, Marathi.<br>
+            • Text-to-speech voice readout via Web Speech API.<br>
+            • Zero fabricated information; directs life safety to Helpline 112 / 108.
+          </p>
+        </div>
+
+        <div class="feature-box">
+          <h4>🛡️ 8. DPDP Act 2023 Privacy Compliance</h4>
+          <p>
+            • Scanning QR badges shows verified status and "I Found This Person" button.<br>
+            • Raw mobile numbers, private addresses, and personal data stay masked.<br>
+            • Strict role-based permissions preventing unauthorized data scraping.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Role-Based Access Control (RBAC) -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">👥</div>
+        <h2 class="section-title">4. Role-Based Access Control & User Ecosystem</h2>
+      </div>
+
+      <p>
+        KumbhSetu is tailored for six distinct personas operating in sync during the festival:
+      </p>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Persona & Real-World Counterpart</th>
+              <th>Access Level & Permissions</th>
+              <th>Primary Interface</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tag tag-orange">SUPER_ADMIN</span></td>
+              <td>District Magistrate / Kumbh Mela Commissioner</td>
+              <td>Full governance, telemetry analytics, user creation, system logs, master broadcast.</td>
+              <td><code>/dashboard/super-admin</code></td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-blue">DEPARTMENT_ADMIN</span></td>
+              <td>Sector Head (Police, Medical, Emergency, Grievance)</td>
+              <td>Sector incident management, queue assignment, team dispatch, case resolution.</td>
+              <td><code>/dashboard/department</code></td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-green">SECURITY_OFFICER</span></td>
+              <td>Field Police Sub-Inspector / Rapid Response Unit</td>
+              <td>Mobile patrol console, GPS alert tracking, QR scanner, missing person verification.</td>
+              <td><code>/dashboard/officer</code></td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-purple">VOLUNTEER</span></td>
+              <td>Civil Defence, Scout Guide, Seva Dal Lead</td>
+              <td>Lost & Found custody desk, pilgrim assistance, safe meeting zone coordination.</td>
+              <td><code>/dashboard/officer</code></td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-orange">FAMILY_HEAD</span></td>
+              <td>Family Patriarch / Group Leader</td>
+              <td>Family Super ID dashboard, member badge generation, safe check-in, SOS trigger.</td>
+              <td><code>/dashboard/family-head</code></td>
+            </tr>
+            <tr>
+              <td><span class="tag tag-slate">VISITOR / MEMBER</span></td>
+              <td>Individual Pilgrim / Family Member</td>
+              <td>Personal digital ID card, emergency beacon, interactive map, crowd congestion tracker.</td>
+              <td><code>/dashboard/visitor</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section 5: Demonstration Credentials for Evaluation -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🔑</div>
+        <h2 class="section-title">5. Client Demonstration Credentials</h2>
+      </div>
+
+      <p>
+        The platform comes with ready-to-test demonstration accounts pre-seeded with authentic Nashik Kumbh family and officer profiles:
+      </p>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Target Role</th>
+              <th>Profile Name</th>
+              <th>Mobile / Visitor ID</th>
+              <th>Password</th>
+              <th>Evaluation Highlights</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Super Admin</strong></td>
+              <td>Central Command Administrator</td>
+              <td><code>9876543210</code></td>
+              <td><code>Admin@12345</code></td>
+              <td>Full event control, crowd metrics, audit trail.</td>
+            </tr>
+            <tr>
+              <td><strong>Dept Admin (Security)</strong></td>
+              <td>Inspector Rajesh Verma</td>
+              <td><code>9876543211</code></td>
+              <td><code>Officer@12345</code></td>
+              <td>Missing person queues & AI match verification.</td>
+            </tr>
+            <tr>
+              <td><strong>Security Officer</strong></td>
+              <td>SI Vikram Rathore</td>
+              <td><code>9876543220</code></td>
+              <td><code>Officer@12345</code></td>
+              <td>Field patrol view, live SOS response console.</td>
+            </tr>
+            <tr>
+              <td><strong>Family Head</strong></td>
+              <td>Ramesh Sharma (Indore)</td>
+              <td><code>9811223344</code></td>
+              <td><code>Visitor@12345</code></td>
+              <td>Super ID <code>KS-FAM-000101</code>, 4 member badges.</td>
+            </tr>
+            <tr>
+              <td><strong>Family Member (By ID)</strong></td>
+              <td>Aarav Sharma (Child)</td>
+              <td><code>KS-VIS-000101-02</code></td>
+              <td><code>Visitor@12345</code></td>
+              <td>Independent family member login using Visitor ID.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-success">
+        <strong>💡 Zero-Friction Instant OTP:</strong>
+        Clients can also test login using <em>any</em> phone number (e.g., <code>7620477102</code>). When clicking "Send Instant Verification OTP", the system generates a secure 6-digit code on-screen with a <strong>1-Click Auto Fill</strong> button, allowing instant zero-cost testing.
+      </div>
+    </div>
+
+    <!-- Section 6: Security, Privacy & Architecture -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🛡️</div>
+        <h2 class="section-title">6. Enterprise Security & DPDP Compliance</h2>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-box">
+          <h4>🔒 Cryptographic Data Protection</h4>
+          <p>Passwords hashed via salt-rounds Bcrypt. Temporary 6-digit OTPs are hashed via SHA-256 before storage; raw codes never persist in plain text.</p>
+        </div>
+        <div class="feature-box">
+          <h4>📜 DPDP Act 2023 Alignment</h4>
+          <p>Public QR badge scans only display verified status and safe notification triggers. Personal phone numbers and home addresses are never exposed to public viewers.</p>
+        </div>
+        <div class="feature-box">
+          <h4>🛡️ Network Layer Hardening</h4>
+          <p>Helmet security headers, granular Cross-Origin Resource Sharing (CORS), and IP-based sliding window rate-limiting prevent DDoS and brute-force attempts.</p>
+        </div>
+        <div class="feature-box">
+          <h4>📋 Immutable Audit Logging</h4>
+          <p>Every critical system event—including emergency triggers, role updates, and badge downloads—is logged in the <code>AuditLog</code> table with IP and timestamp.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 7: Quick Launch Instructions -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon">🚀</div>
+        <h2 class="section-title">7. Quick Execution & Deployment Guide</h2>
+      </div>
+
+      <p>KumbhSetu is packaged for instant single-click execution on Windows workstations and Docker cloud containers:</p>
+
+      <h3>1-Click Windows Launch:</h3>
+      <p>Double-click the pre-configured batch scripts in the project directory:</p>
+      <ul>
+        <li><code>run-backend.bat</code> &rarr; Starts Node.js Express API Server on <strong>http://localhost:5000</strong></li>
+        <li><code>run-frontend.bat</code> &rarr; Starts React Vite Application on <strong>http://localhost:5173</strong></li>
+      </ul>
+
+      <h3>Production Cloud Deployment:</h3>
+      <div class="callout">
+        <code>docker-compose up --build -d</code><br>
+        Automatically spins up the multi-container production cluster with PostgreSQL 16, Redis Cache, Node.js Backend API, and NGINX Reverse Proxy.
+      </div>
+    </div>
+
+    <!-- Document Footer -->
+    <div class="doc-footer">
+      <p><strong>KumbhSetu (कुंभसेतु) • Smart Kumbh Mela Platform Documentation</strong></p>
+      <p>Engineered for Nashik–Trimbakeshwar Mahakumbh 2027 • Generated: November 2026</p>
+      <p style="font-size: 11px; margin-top: 8px;">Confidential • For Client Review & Strategic Evaluation</p>
+    </div>
+
+  </div>
+
+</body>
+</html>

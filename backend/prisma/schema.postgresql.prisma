@@ -1,0 +1,393 @@
+// Prisma Schema for KumbhSetu (PostgreSQL Production Target)
+// Smart Kumbh Mela Digital Identity, Family Safety & Assistance Platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(uuid())
+  phone           String    @unique
+  email           String?   @unique
+  passwordHash    String?
+  fullName        String
+  role            String    @default("VISITOR") // SUPER_ADMIN, DEPARTMENT_ADMIN, SECURITY_OFFICER, VOLUNTEER, FAMILY_HEAD, VISITOR
+  departmentId    String?
+  department      Department? @relation(fields: [departmentId], references: [id])
+  isActive        Boolean   @default(true)
+  isPhoneVerified Boolean   @default(false)
+  avatarUrl       String?
+  badgeNumber     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  familyHeadOf          Family?               @relation("FamilyHead")
+  familyMemberProfiles  FamilyMember[]        @relation("UserFamilyMember")
+  joinRequests          FamilyJoinRequest[]
+  missingReports        MissingPersonReport[] @relation("ReportedMissing")
+  foundReports          FoundPersonReport[]   @relation("ReportedFound")
+  emergencyRequests     EmergencyRequest[]    @relation("UserEmergencies")
+  complaints            Complaint[]           @relation("UserComplaints")
+  lostItems             LostItem[]
+  foundItems            FoundItem[]
+  itemClaims            ItemClaim[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+  assignedEmergencies   EmergencyRequest[]    @relation("AssignedOfficerEmergencies")
+  assignedMissingCases  MissingPersonReport[] @relation("AssignedOfficerMissing")
+  assignedComplaints    Complaint[]           @relation("AssignedOfficerComplaints")
+  assignedTasks         CaseAssignment[]      @relation("TaskAssignedTo")
+  assignedByTasks       CaseAssignment[]      @relation("TaskAssignedBy")
+  caseNotes             CaseNote[]
+}
+
+model Department {
+  id              String      @id @default(uuid())
+  name            String      @unique
+  displayName     String
+  description     String?
+  contactPhone    String?
+  contactEmail    String?
+  headOfficerName String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  users           User[]
+  complaints      Complaint[]
+  emergencies     EmergencyRequest[]
+}
+
+model Family {
+  id              String              @id @default(uuid())
+  superId         String              @unique
+  familyName      String
+  headUserId      String              @unique
+  headUser        User                @relation("FamilyHead", fields: [headUserId], references: [id], onDelete: Cascade)
+  primaryPhone    String
+  emergencyPhone  String
+  address         String?
+  city            String?
+  state           String?
+  pincode         String?
+  qrToken         String              @unique
+  totalMembers    Int                 @default(1)
+  status          String              @default("ACTIVE")
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  members         FamilyMember[]
+  joinRequests    FamilyJoinRequest[]
+}
+
+model FamilyMember {
+  id               String    @id @default(uuid())
+  familyId         String
+  family           Family    @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  visitorId        String    @unique
+  fullName         String
+  age              Int
+  gender           String
+  relation         String
+  phone            String?
+  emergencyContact String?
+  qrToken          String    @unique
+  photoUrl         String?
+  assistanceNeeds  String?
+  userId           String?
+  user             User?     @relation("UserFamilyMember", fields: [userId], references: [id])
+  status           String    @default("ACTIVE")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model FamilyJoinRequest {
+  id              String    @id @default(uuid())
+  familyId        String
+  family          Family    @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applicantName   String
+  applicantPhone  String
+  age             Int
+  gender          String
+  relation        String
+  status          String    @default("PENDING")
+  notes           String?
+  reviewedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model OTPVerification {
+  id          String    @id @default(uuid())
+  phone       String
+  otpHash     String
+  attempts    Int       @default(0)
+  expiresAt   DateTime
+  verified    Boolean   @default(false)
+  purpose     String    @default("LOGIN")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([phone, verified])
+}
+
+model QRVerificationToken {
+  id           String    @id @default(uuid())
+  token        String    @unique
+  entityType   String
+  entityId     String
+  expiresAt    DateTime?
+  scanCount    Int       @default(0)
+  lastScannedAt DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([token])
+}
+
+model MissingPersonReport {
+  id                  String    @id @default(uuid())
+  caseId              String    @unique
+  reporterUserId      String
+  reporter            User      @relation("ReportedMissing", fields: [reporterUserId], references: [id])
+  personName          String
+  age                 Int
+  gender              String
+  clothingDescription String
+  physicalDescription String
+  lastSeenLocation    String
+  lastSeenTime        DateTime
+  photoUrl            String?
+  familySuperId       String?
+  visitorId           String?
+  contactPhone        String
+  status              String    @default("SUBMITTED")
+  assignedToUserId    String?
+  assignedOfficer     User?     @relation("AssignedOfficerMissing", fields: [assignedToUserId], references: [id])
+  aiMatchScore        Float?
+  aiMatchedFoundId    String?
+  resolutionNotes     String?
+  closedAt            DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([caseId, status])
+}
+
+model FoundPersonReport {
+  id                  String    @id @default(uuid())
+  caseId              String    @unique
+  reporterUserId      String
+  reporter            User      @relation("ReportedFound", fields: [reporterUserId], references: [id])
+  approximateAge      Int
+  gender              String
+  clothingDescription String
+  physicalDescription String
+  currentLocation     String
+  photoUrl            String?
+  status              String    @default("REPORTED")
+  contactPhone        String?
+  notes               String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([caseId, status])
+}
+
+model EmergencyRequest {
+  id                   String      @id @default(uuid())
+  caseId               String      @unique
+  userId               String
+  user                 User        @relation("UserEmergencies", fields: [userId], references: [id])
+  category             String
+  latitude             Float?
+  longitude            Float?
+  locationName         String?
+  details              String?
+  status               String      @default("PENDING")
+  assignedToUserId     String?
+  assignedOfficer      User?       @relation("AssignedOfficerEmergencies", fields: [assignedToUserId], references: [id])
+  assignedDepartmentId String?
+  assignedDepartment   Department? @relation(fields: [assignedDepartmentId], references: [id])
+  resolutionNotes      String?
+  resolvedAt           DateTime?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  @@index([caseId, status])
+}
+
+model Complaint {
+  id                   String      @id @default(uuid())
+  complaintId          String      @unique
+  userId               String
+  user                 User        @relation("UserComplaints", fields: [userId], references: [id])
+  title                String
+  description          String
+  category             String
+  priority             String      @default("MEDIUM")
+  aiPrioritySuggestion String?
+  aiCategorySuggestion String?
+  departmentId         String?
+  department           Department? @relation(fields: [departmentId], references: [id])
+  location             String?
+  photoUrl             String?
+  contactPhone         String?
+  status               String      @default("SUBMITTED")
+  assignedToUserId     String?
+  assignedOfficer      User?       @relation("AssignedOfficerComplaints", fields: [assignedToUserId], references: [id])
+  resolutionNotes      String?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  @@index([complaintId, status])
+}
+
+model LostItem {
+  id              String      @id @default(uuid())
+  itemId          String      @unique
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  itemName        String
+  category        String
+  description     String
+  locationLost    String
+  dateLost        DateTime
+  photoUrl        String?
+  contactPhone    String?
+  status          String      @default("REPORTED")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  claims          ItemClaim[]
+}
+
+model FoundItem {
+  id              String      @id @default(uuid())
+  itemId          String      @unique
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  itemName        String
+  category        String
+  description     String
+  locationFound   String
+  dateFound       DateTime
+  custodyLocation String
+  photoUrl        String?
+  status          String      @default("REPORTED")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  claims          ItemClaim[]
+}
+
+model ItemClaim {
+  id              String      @id @default(uuid())
+  lostItemId      String?
+  lostItem        LostItem?   @relation(fields: [lostItemId], references: [id])
+  foundItemId     String
+  foundItem       FoundItem   @relation(fields: [foundItemId], references: [id])
+  claimantUserId  String
+  claimant        User        @relation(fields: [claimantUserId], references: [id])
+  proofDescription String
+  status          String      @default("PENDING")
+  verifiedByUserId String?
+  adminNotes      String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model LocationFacility {
+  id              String      @id @default(uuid())
+  name            String
+  category        String
+  latitude        Float
+  longitude       Float
+  address         String
+  phone           String?
+  operatingHours  String?     @default("24/7")
+  isVerified      Boolean     @default(true)
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([category])
+}
+
+model Announcement {
+  id          String    @id @default(uuid())
+  title       String
+  content     String
+  category    String
+  priority    String    @default("NORMAL")
+  isPublished Boolean   @default(true)
+  authorId    String?
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isPublished, category])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String    @default("INFO")
+  link      String?
+  isRead    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  @@index([userId, isRead])
+}
+
+model CaseAssignment {
+  id               String    @id @default(uuid())
+  caseType         String
+  caseId           String
+  assignedToUserId String
+  assignedTo       User      @relation("TaskAssignedTo", fields: [assignedToUserId], references: [id])
+  assignedByUserId String
+  assignedBy       User      @relation("TaskAssignedBy", fields: [assignedByUserId], references: [id])
+  status           String    @default("ASSIGNED")
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model CaseNote {
+  id           String    @id @default(uuid())
+  caseType     String
+  caseId       String
+  authorUserId String
+  author       User      @relation(fields: [authorUserId], references: [id])
+  note         String
+  createdAt    DateTime  @default(now())
+}
+
+model AuditLog {
+  id        String    @id @default(uuid())
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  ipAddress String?
+  createdAt DateTime  @default(now())
+}
+
+model SystemSetting {
+  id          String    @id @default(uuid())
+  key         String    @unique
+  value       String
+  description String?
+  updatedAt   DateTime  @updatedAt
+}
